@@ -1,0 +1,59 @@
+on:
+ push:
+  paths: [.github/workflows/names.yml]
+permissions:
+ contents: write
+jobs:
+ names:
+  runs-on: ubuntu-latest
+  steps:
+  - uses: actions/checkout@v4
+  - shell: python
+    run: |
+     import re,json
+     s=open('index.html').read()
+     l=re.search('const PRODUCTS = (.*);',s)
+     P=json.loads(l[1]);D={p['id']:p for p in P};I={i:D[i]['images'] for i in range(9,32) if i in D}
+     if len(I)==23 and 'fUdPEYr' in I[9][0] and '85jcgrb' in I[18][0] and D[18]['name']=='BIOAQUA ROLL ON':
+      for i in range(9,31):D[i]['images']=I[i+1]
+      D[16]['images']=I[17][:1];D[17]['images']=I[17][1:];D[31]['images']=[]
+      for n,k,b in(('Mini Perfume Gift Set',9,'1set'),('Cake Perfume',18,'1pcs')):
+       P.append(dict(D[20],id=max(D)+1,name=n,images=I[k],singleLabel=b,singlePrice=0,singlePriceText='',variants=[]));D[P[-1]['id']]=P[-1]
+     for x in '''8:Cake Confetti,Candy Baby,Fruit Crush,Clear,Sugar High
+     9:Yara Grey,Yara Orange,Yara Pink,Asad
+     10:Yara,Asad
+     11:Dream (Red),Sense (Pink),White
+     12:Cherry Blossoms,Fresh Strawberry,Peach Sweetheart
+     20:Yellow,Pink,Green
+     24:Red,Light Pink,Pink,Peach
+     26:Green,Red,Purple,Pink
+     30:Vanilla Dive (Turquoise),Pink,Island Cream (Blue),Purple
+     32:Lavender,New Car,Vanilla Ice Cream,Cake,Jasmine
+     36:Gummy Pop,Donut Rush,Ice Cream Dreams,Candy Sparkle
+     50:Strawberry,Love Cherry,Raspberry,Wild Glam,Gold Soft,Roar Rich
+     51:Smooth,Nourish,Moisturize
+     55:20S Light Sand,12S Fair,16N Fair Light Neutral
+     62:Turquoise,Pink
+     68:01,02,03,04,05,06
+     85:Strawberry,Cherry,Watermelon
+     90:Fuchsia,Light Pink,Peach,Pink
+     92:Nude,Pink,Red,Blackberry,Aloe Vera
+     94:Grape,Strawberry,Cherry
+     97:Green,Orange,Purple,Pink,Red,Yellow
+     98:Pink,Orange,Purple
+     101:Clear,Coral,Fuchsia,Rose,Brown,Dark Red
+     109:40,59,68,62
+     116:Brown,Red,Pink,Nude
+     152:Orange,Turquoise,Purple
+     156:Pink,Green,Blue
+     187:Gold,Silver'''.split('\n'):
+      i,v=x.split(':');p=D.get(int(i))
+      if p and not p['variants']:p['variants']=v.split(',')
+     s=s.replace(l[1],json.dumps(P,ensure_ascii=False,separators=(',',':')))
+     open('index.html','w').write(s)
+  - run: |
+     git config user.name names
+     git config user.email names@users.noreply.github.com
+     git commit -am names
+     git pull --rebase
+     git push
