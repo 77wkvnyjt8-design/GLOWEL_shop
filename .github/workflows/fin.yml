@@ -1,0 +1,52 @@
+on:
+ push:
+  paths: [.github/workflows/fin.yml]
+permissions:
+ contents: write
+ actions: write
+jobs:
+ fin:
+  runs-on: ubuntu-latest
+  steps:
+  - uses: actions/checkout@v4
+  - run: pip install pillow
+  - shell: python
+    run: |
+     import re,os,glob,shutil
+     from PIL import Image
+     W='images/white/'
+     for n in 'WuBCqIU,NdfpKRy,IPJFGlG,XdyVenI,LXJXr7T,oIXtKi8,LRgHYo4,0OF35iK'.split(','):shutil.copy(f'images/orig/{n}.jpg',W)
+     for l in 'zaijOLk:0,0,100,30 56,30,62,57/52zeg6X:45,0,70,20/M23nEJQ:k 45,22,75,100/COFrSwo:45,0,100,100/ZdRRUDF:73,0,100,24 0,0,44,33 44,0,61,27 61,0,72,22 80,20,100,47 71,47,100,70/uKDteFt:k 57,5,84,72/5XCMGzK:0,88,23,100/JFOyyuF:45,89,60,100/wvibBpu:0,75,100,100/FfjfNEU:k 0,0,43,80/xhoBf9Z:k 0,23,100,100/MnviBu0:k 0,0,46,84/RLmgfLn:k 0,10,67,72/Fm9TQy7:78,0,95,49/reF2GGS:87,0,100,45 0,50,8,100/4EWyN6R:90,0,100,100 0,45,9,100/momOcsg:58,0,100,50/hnB4nhl:0,0,28,19 35,0,60,20/Jb6CApB:60,82,85,100/9ElvfZx:0,0,100,16 0,0,36,22/uISjyB6:0,60,20,100 20,81,30,100/zhEWw77:0,60,28,100/mZFB62Y:0,76,14,90/s3jfUqP:54,80,70,100/Hfx14C3:0,62,40,100 40,54,68,100 60,62,100,100/YNozdxL:25,0,50,25 80,30,100,45/3ZKGHqL:k 0,30,100,100/erNygc3:0,0,50,38 50,0,100,28/MvKdCzu:k 0,33,100,100/EQZ1cmB:k 0,0,100,65/5cDGvn2:0,60,30,100/9q179dm:0,72,100,100 56,57,76,73/TQgDU7a:83,80,100,100/aLsRFi3:0,30,20,62 61,80,100,100/XGwBXkn:0,70,52,100/u3W1g5q:0,0,29,100/FQkbZHX:k 68,10,100,90/zCdE9Wn:60,0,100,35/WwGR50H:0,0,35,100 33,35,55,54/4RqzVh2:k 0,13,47,100/QIpHxa8:k 42,22,100,100/sCdQfj2:k 39,15,100,100/87CaKFF:k 41,20,100,100 0,86,63,100/F7MblUc:k 0,0,33,100/RE0IFsb:0,0,30,33/xqlrHzD:k 0,48,33,100/5o04I8o:k 19,8,52,80/Td5LBfN:0,43,100,51 0,90,100,100/opVy3AR:0,45,100,53/k9tfxir:0,0,29,100/KdjG8a8:0,0,37,100/2ndxL5L:50,0,100,78/2U7uM4Y:0,0,100,29/9HOFggc:0,0,28,42 90,50,100,65/HntkGyF:0,50,34,100/H6cpKxW:k 38,20,100,78/ucr9zu5:k 0,36,100,100/cfSaSwC:80,80,100,100'.split('/'):
+      n,a=l.split(':');a=a.split();p=W+n+'.jpg'
+      i=Image.open(p).convert('RGB');R=lambda t:[int(v)*i.width//100 for v in t.split(',')]
+      if a[0]=='k':r=R(a[1]);j=Image.new('RGB',i.size,'white');j.paste(i.crop(r),r[:2]);i=j;a=a[2:]
+      for t in a:i.paste('white',R(t))
+      i=i.crop(i.convert('L').point(lambda v:255*(v<244)).getbbox());g=int(max(i.size)*1.1)
+      j=Image.new('RGB',(g,g),'white');j.paste(i,((g-i.width)//2,(g-i.height)//2));j.save(p,quality=90)
+     os.makedirs(W+'s',exist_ok=True)
+     for p in glob.glob(W+'*.jpg'):
+      i=Image.open(p);i.thumbnail((480,480));i.save(W+'s/'+os.path.basename(p),quality=82)
+     s=open('index.html').read()
+     def r(a,b):
+      global s
+      assert s.count(a)==1,a
+      s=s.replace(a,b)
+     l=re.search('const PRODUCTS = .*',s)[0]
+     r(l,re.sub(r'https://i.imgur.com/(\w+).jpe?g',lambda m:W+m[1]+'.jpg' if os.path.exists(W+m[1]+'.jpg') else m[0],l))
+     r('const th=i=>','const th=i=>/^images.white.\\w+.jpg$/.test(i)?i.replace("white/","white/s/"):')
+     r('</style>','.grid .pic,#lo .pic{border:1px solid #f0dcd8;background:#fff}</style>')
+     r('sh=performance.now()+9000},{passive','sh=performance.now()+3000},{passive')
+     r('if(!calm)setInterval','setInterval')
+     r('scrollY<400','scrollY<600')
+     r("x.scrollTo({left:(cur()+1)%x.children.length*x.clientWidth,behavior:'smooth'})},5500","{const a=x.scrollLeft,b=(cur()+1)%x.children.length*x.clientWidth;x.scrollTo({left:b,behavior:calm?'auto':'smooth'});setTimeout(()=>{if(Math.abs(x.scrollLeft-a)<5)x.scrollLeft=b},900)}},4000")
+     open('index.html','w').write(s)
+  - run: |
+     git config user.name white
+     git config user.email white@users.noreply.github.com
+     git add .
+     git commit -m "White photos"
+     git pull --rebase
+     git push
+     gh workflow disable white.yml
+    env:
+     GH_TOKEN: ${{ github.token }}
