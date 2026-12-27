@@ -1,0 +1,56 @@
+on: [push,workflow_dispatch]
+permissions:
+ contents: write
+concurrency: white
+jobs:
+ white:
+  if: github.actor != 'github-actions[bot]'
+  runs-on: ubuntu-latest
+  steps:
+  - uses: actions/checkout@v4
+  - uses: actions/setup-python@v5
+    with:
+     python-version: '3.11'
+  - run: pip install rembg[cpu] requests
+  - shell: python
+    run: |
+     import re,json,io,os,time,requests
+     from PIL import Image,ImageOps
+     from rembg import remove,new_session
+     P=json.loads(re.search(r'const PRODUCTS = (.*);',open('index.html').read())[1])
+     A='images/orig/';B='images/white/'
+     for d in A,B:os.makedirs(d,exist_ok=True)
+     S=new_session('birefnet-general-lite')
+     R=open(B+'report.txt','a')
+     for u in dict.fromkeys(u for p in P for u in p['images'] if 'imgur' in u):
+      n=u.split('/')[-1].split('.')[0]+'.jpg';o=A+n;w=B+n
+      if os.path.exists(w):continue
+      try:
+       if not os.path.exists(o):
+        for k in range(4):
+         r=requests.get(u,headers={'User-Agent':'Mozilla/5.0'},timeout=60)
+         if r.ok:break
+         time.sleep(20*k+9)
+        r.raise_for_status()
+        i=ImageOps.exif_transpose(Image.open(io.BytesIO(r.content))).convert('RGB')
+        i.thumbnail((1400,1400));i.save(o,quality=90)
+       i=Image.open(o)
+       m=remove(i,session=S,only_mask=True).convert('L')
+       c=sum(m.histogram()[128:])/m.width/m.height
+       t='check'
+       if .04<c<.97:
+        x,y,X,Y=b=m.point(lambda v:255*(v>40)).getbbox()
+        g=int(max(X-x,Y-y)*1.1);q=Image.new('RGB',(g,g),'white')
+        q.paste(i.crop(b),((g-X+x)//2,(g-Y+y)//2),m.crop(b))
+        q.thumbnail((1200,1200));q.save(w,quality=88);t='ok'
+       t+=f' {c:.2f}'
+      except Exception as e:t=f'fail {e}'
+      print(n,t,file=R,flush=True);print(n,t,flush=True)
+  - if: always()
+    run: |
+     git config user.name white
+     git config user.email white@users.noreply.github.com
+     git add images
+     git commit -m White
+     git pull --rebase
+     git push
