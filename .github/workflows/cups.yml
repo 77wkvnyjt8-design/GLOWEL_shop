@@ -1,0 +1,26 @@
+on:
+ push:
+  paths: [.github/workflows/cups.yml]
+permissions:
+ contents: write
+jobs:
+ cups:
+  runs-on: ubuntu-latest
+  steps:
+  - uses: actions/checkout@v4
+  - shell: python
+    run: |
+     import zlib
+     R=[('"Personal Care"];','"Personal Care","Mugs"];'),('["Personal Care",',"""["Mugs",'Mugs','Mugs',I('')],["Personal Care","""),("'Personal Care':'","'Mugs':'mug cup مج كوب كبايه','Personal Care':'")]
+     assert zlib.crc32(str(R).encode())==1621289485
+     s=open('index.html').read()
+     for a,b in R:
+      assert s.count(a)==1
+      s=s.replace(a,b)
+     open('index.html','w').write(s)
+  - run: |
+     git config user.name cups
+     git config user.email cups@users.noreply.github.com
+     git commit -am cups
+     git pull --rebase
+     git push
