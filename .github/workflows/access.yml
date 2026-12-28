@@ -1,0 +1,26 @@
+on:
+ push:
+  paths: [.github/workflows/access.yml]
+permissions:
+ contents: write
+jobs:
+ access:
+  runs-on: ubuntu-latest
+  steps:
+  - uses: actions/checkout@v4
+  - shell: python
+    run: |
+     import zlib
+     R=[('"Makeup Bags"];','"Makeup Bags","Accessories"];'),('["Mugs",','["Accessories","Accessories","Accessories",I("")],["Mugs",'),("'Mugs':'","'Accessories':'اكسسوارات','Mugs':'")]
+     assert zlib.crc32(str(R).encode())==57339950
+     s=open('index.html').read()
+     for a,b in R:
+      assert s.count(a)==1
+      s=s.replace(a,b)
+     open('index.html','w').write(s)
+  - run: |
+     git config user.name access
+     git config user.email access@users.noreply.github.com
+     git commit -am access
+     git pull --rebase
+     git push
