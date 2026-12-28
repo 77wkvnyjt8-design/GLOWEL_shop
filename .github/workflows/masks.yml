@@ -1,0 +1,26 @@
+on:
+ push:
+  paths: [.github/workflows/masks.yml]
+permissions:
+ contents: write
+jobs:
+ masks:
+  runs-on: ubuntu-latest
+  steps:
+  - uses: actions/checkout@v4
+  - shell: python
+    run: |
+     import re,json
+     s=open('index.html').read()
+     l=re.search('const PRODUCTS = (.*);',s)[1]
+     P=json.loads(l)
+     for p in P:
+      if p['id'] in [112,*range(158,189),197]:p['category']='Sheet Masks'
+     n=json.dumps(P,ensure_ascii=False,separators=(',',':')).replace('<',chr(92)+'u003c')
+     open('index.html','w').write(s.replace(l,n))
+  - run: |
+     git config user.name masks
+     git config user.email masks@users.noreply.github.com
+     git commit -am masks
+     git pull --rebase
+     git push
