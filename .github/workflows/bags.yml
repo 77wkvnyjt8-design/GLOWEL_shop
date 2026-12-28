@@ -1,0 +1,27 @@
+on:
+ push:
+  paths: [.github/workflows/bags.yml]
+permissions:
+ contents: write
+jobs:
+ bags:
+  runs-on: ubuntu-latest
+  steps:
+  - uses: actions/checkout@v4
+  - shell: python
+    run: |
+     import zlib
+     A,B='Bandana & Hair Ties','Makeup Bags'
+     R=[('"Mugs"];','"Mugs","%s","%s"];'%(A,B)),('["Mugs",',''.join('["%s","%s","%s",I("")],'%(x,x,x) for x in(A,B))+'["Mugs",'),("'Mugs':'","'%s':'hair tie بندانا ربطه شعر','%s':'bag شنطه','Mugs':'"%(A,B)),('BAG","category":"Makeup Tools & Accessories"','BAG","category":"Makeup Bags"')]
+     assert zlib.crc32(str(R).encode())==4000114557
+     s=open('index.html').read()
+     for a,b in R:
+      assert s.count(a)==1
+      s=s.replace(a,b)
+     open('index.html','w').write(s)
+  - run: |
+     git config user.name bags
+     git config user.email bags@users.noreply.github.com
+     git commit -am bags
+     git pull --rebase
+     git push
