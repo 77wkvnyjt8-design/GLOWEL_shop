@@ -1,0 +1,41 @@
+on:
+ push:
+  paths: [.github/workflows/thirteen.yml]
+permissions:
+ contents: write
+jobs:
+ thirteen:
+  runs-on: ubuntu-latest
+  steps:
+  - uses: actions/checkout@v4
+  - shell: python
+    run: |
+     import zlib,json
+     N={'Face Makeup':['Primer','Eyebrow'],'Setting Spray & Makeup Remover':['Setting Spray','Makeup Remover'],'Foundation & Concealer':['Foundation','Concealer'],'Eye Shadow & Powders':['Eye Shadow','Powder'],'Mascara & Eyeliner':['Mascara','Eyeliner'],'Body Care':['Body Care','Body Lotion','Body Scrub']}
+     M={'Eyebrow':[448,364,53,153],'Makeup Remover':[442,258,195,62],'Concealer':[287,285,284,282,267,248,241,5,54,55,58,63],'Powder':[449,273,272,271,270,269,268,260,256,254,237],'Eyeliner':[447,290,289,280,257,255,65,66],'Body Scrub':[233,230,225,42,44,46,51],'Body Lotion':[236,234,224,221,14,16,25,39,40,43,45,47,48],'Skincare & Facial Care':[219,222]}
+     W={'Primer':'برايمر','Eyebrow':'حواجب','Setting Spray':'سيتينج سبراي مثبت','Makeup Remover':'ريموفر مزيل','Foundation':'فونديشن','Concealer':'كونسيلر','Eye Shadow':'اي شادو','Powder':'بودره باودر','Mascara':'ماسكارا','Eyeliner':'ايلاينر كحل','Body Lotion':'لوشن جسم','Body Scrub':'سكراب مقشر'}
+     assert zlib.crc32(str([N,M,W]).encode())==420281614
+     s=open('index.html').read()
+     h,t=s.split('const PRODUCTS = ',1)
+     P,n=json.JSONDecoder().raw_decode(t)
+     t=t[n:]
+     for o in N:
+      assert h.count('"'+o+'"')==1
+      h=h.replace('"'+o+'"','"'+'", "'.join(N[o])+'"')
+     for a,b in [('const KW={','const KW={'+''.join("'"+k+"':'"+W[k]+(' ' if 'Body' in k else ' مكياج ميك اب ')+k.lower()+"'," for k in W)),('const OF=','C.sort((a,b)=>(CATEGORIES.indexOf(a[0])+99)%99-(CATEGORIES.indexOf(b[0])+99)%99);const OF=')]:
+      assert t.count(a)==1
+      t=t.replace(a,b)
+     for p in P:
+      if p['category'] in N:
+       p['category']=N[p['category']][0]
+      for c in M:
+       if p['id'] in M[c]:
+        p['category']=c
+     s=h+'const PRODUCTS = '+json.dumps(P,ensure_ascii=False,separators=(',',':'))+t
+     open('index.html','w').write(s)
+  - run: |
+     git config user.name thirteen
+     git config user.email thirteen@users.noreply.github.com
+     git commit -am thirteen
+     git pull --rebase
+     git push
