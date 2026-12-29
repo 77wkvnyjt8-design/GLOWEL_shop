@@ -1,0 +1,33 @@
+on:
+ push:
+  paths: [.github/workflows/shegl.yml]
+permissions:
+ contents: write
+jobs:
+ shegl:
+  runs-on: ubuntu-latest
+  steps:
+  - uses: actions/checkout@v4
+  - shell: python
+    run: |
+     import zlib,json,re
+     R=[('"Sets", ','"Sets", "SHEGLAM", '),('C.splice(2,0,["SHEGLAM","SHEGLAM","SHEGLAM",C[0][3]]);',''),('||k=="SHEGLAM"&&/she?ge?lam/i.test(p.ar)','')]
+     A=[447,237]
+     assert zlib.crc32(str([R,A]).encode())==265434497
+     s=open('index.html').read()
+     for a,b in R:
+      assert s.count(a)==1
+      s=s.replace(a,b)
+     h,t=s.split('const PRODUCTS = ',1)
+     P,n=json.JSONDecoder().raw_decode(t)
+     for p in P:
+      if re.search('she?ge?lam',p['name'],re.I) and p['id'] not in A:
+       p['category']='SHEGLAM'
+     s=h+'const PRODUCTS = '+json.dumps(P,ensure_ascii=False,separators=(',',':'))+t[n:]
+     open('index.html','w').write(s)
+  - run: |
+     git config user.name shegl
+     git config user.email shegl@users.noreply.github.com
+     git commit -am shegl
+     git pull --rebase
+     git push
