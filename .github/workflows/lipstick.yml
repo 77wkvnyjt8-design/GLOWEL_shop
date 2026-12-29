@@ -1,0 +1,37 @@
+on:
+ push:
+  paths: [.github/workflows/lipstick.yml]
+permissions:
+ contents: write
+jobs:
+ lipstick:
+  runs-on: ubuntu-latest
+  steps:
+  - uses: actions/checkout@v4
+  - shell: python
+    run: |
+     import zlib,json
+     R=[('data-en="Offers">Offers<','data-en="Offer Box">Offer Box<'),("'Offers','Offers',","'Offer Box','Offer Box',"),('["Offers", ','["Offers", "Sets", '),('"Lip Care & Lip Makeup", ','"Lip Care & Lip Makeup", "Lipstick", '),("const KW={","const KW={'Sets':'سيت سيتات set sets','Lipstick':'ليبستيك حمره روج lipstick lip stick',"),{'Sets':[325,323,322,321],'Lipstick':[361,356,296,295,120,116,100,89,75]}]
+     A=("'Offers':'Offers'","'Offers':'Offer Box'")
+     assert zlib.crc32(str([R,A]).encode())==1268987193
+     s=open('index.html').read()
+     for a,b in R[:5]:
+      assert s.count(a)==1
+      s=s.replace(a,b)
+     h,t=s.split('const PRODUCTS = ',1)
+     P,n=json.JSONDecoder().raw_decode(t)
+     for p in P:
+      for c in R[5]:
+       if p['id'] in R[5][c]:
+        p['category']=c
+     s=h+'const PRODUCTS = '+json.dumps(P,ensure_ascii=False,separators=(',',':'))+t[n:]
+     open('index.html','w').write(s)
+     s=open('admin.html').read()
+     assert s.count(A[0])==1
+     open('admin.html','w').write(s.replace(*A))
+  - run: |
+     git config user.name lipstick
+     git config user.email lipstick@users.noreply.github.com
+     git commit -am lipstick
+     git pull --rebase
+     git push
