@@ -1,0 +1,26 @@
+on:
+ push:
+  paths: [.github/workflows/sheglam.yml]
+permissions:
+ contents: write
+jobs:
+ sheglam:
+  runs-on: ubuntu-latest
+  steps:
+  - uses: actions/checkout@v4
+  - shell: python
+    run: |
+     import zlib
+     R=[('const OF=','const ic=(p,k)=>p.c==k||k=="SHEGLAM"&&/she?ge?lam/i.test(p.ar);C.splice(2,0,["SHEGLAM","SHEGLAM","SHEGLAM",C[0][3]]);const OF='),('some(p=>p.c==c[0])','some(p=>ic(p,c[0]))'),('l=D.products.filter(p=>p.c==c[0])','l=D.products.filter(p=>ic(p,c[0]))'),('(!cat||p.c==cat)','(!cat||ic(p,cat))'),('const WD=[','const WD=[[/she?ge?lam/i,"شيجلام شيغلام جلام sheglam"],')]
+     assert zlib.crc32(str(R).encode())==255538747
+     s=open('index.html').read()
+     for a,b in R:
+      assert s.count(a)==1
+      s=s.replace(a,b)
+     open('index.html','w').write(s)
+  - run: |
+     git config user.name sheglam
+     git config user.email sheglam@users.noreply.github.com
+     git commit -am sheglam
+     git pull --rebase
+     git push
