@@ -1,0 +1,26 @@
+on:
+ push:
+  paths: [.github/workflows/search.yml]
+permissions:
+ contents: write
+jobs:
+ search:
+  runs-on: ubuntu-latest
+  steps:
+  - uses: actions/checkout@v4
+  - shell: python
+    run: |
+     import zlib
+     R=[('<button class="ic" id="lang">','<button class="ic" id="sb" aria-label="بحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></svg></button><button class="ic" id="lang">'),('<div class="chips" id="chips">','<div class="chips" id="sm"></div><div class="chips" id="chips">'),("t('دوّر على منتج','Search products')","t('دوّر على منتج أو خانة','Search products or sections')"),("$('q').oninput=","$('sb').onclick=()=>{$('shop').scrollIntoView();$('q').focus()};$('q').oninput="),("'c'in d){br='';","'c'in d){br='';$('q').value='';"),("$('cnt').innerHTML=l.length","const ws=nz(q).split(' ').filter(w=>w),M=ws.length&&q.length>1?CV().filter(c=>ws.every(w=>(' '+nz(c[2]+' '+(KW[c[0]]||''))+' ').includes(' '+w+(w=='ماسك'?' ':'')))):[];if(!so)l.sort((a,b)=>M.some(c=>ic(b,c[0]))-M.some(c=>ic(a,c[0])));$('sm').innerHTML=M.map(c=>`<button data-c='${e(c[0])}'>${t('خانة','Section')}: <bdi>${t(c[1],c[2])}</bdi></button>`).join('');$('cnt').innerHTML=l.length"),("const HS={}","const SA={'Perfumes & Fragrance':'برفيوم بيرفيوم perfumes parfum','Sheet Masks':'فيشل فيس facial face sheetmask','Hand Care':'هاند كير hand care','Body Lotion':'بودي','Body Scrub':'بودي','Sets':'سيتس','Eyebrow':'ايبرو','For Men':'للرجال','Mascara':'مسكارا','Skincare & Facial Care':'face','Makeup Bags':'باج'};for(const k in SA)KW[k]+=' '+SA[k];const HS={}")]
+     assert zlib.crc32(str(R).encode())==2584777220
+     s=open('index.html').read()
+     for a,b in R:
+      assert s.count(a)==1
+      s=s.replace(a,b)
+     open('index.html','w').write(s)
+  - run: |
+     git config user.name search
+     git config user.email search@users.noreply.github.com
+     git commit -am search
+     git pull --rebase
+     git push
